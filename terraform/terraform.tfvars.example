@@ -1,0 +1,7 @@
+project_id                   = "my-agentops-host-project"
+organization_id              = "123456789012"
+region                       = "us-central1"
+environment                  = "production"
+container_image_uri          = "us-central1-docker.pkg.dev/my-agentops-host-project/gcp-maintenance-agent/classifier:1.0.0"
+enable_maintenance_mutations = false
+deploy_vertex_agent_engine   = false

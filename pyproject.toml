@@ -1,0 +1,116 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "gcp-maintenance-agent-classifier"
+version = "1.0.0"
+description = "Production multi-agent Google ADK system that scans all projects in a GCP organization, classifies upcoming maintenance events by impact, generates pre-maintenance playbooks, and audits GCP & software-provider deprecations."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11"
+authors = [
+  { name = "Cloud Reliability Engineering Contributors" },
+]
+keywords = [
+  "google-cloud",
+  "gcp",
+  "google-adk",
+  "ai-agents",
+  "agentops",
+  "maintenance",
+  "deprecations",
+  "sre",
+  "opentelemetry",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: System Administrators",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: System :: Systems Administration",
+]
+dependencies = [
+  "google-adk>=1.14.0",
+  "google-genai>=1.25.0",
+  "google-auth>=2.38.0",
+  "google-cloud-resource-manager>=1.14.0",
+  "google-cloud-asset>=3.29.0",
+  "google-cloud-maintenance-api>=0.2.0",
+  "google-cloud-servicehealth>=0.2.0",
+  "google-cloud-recommender>=2.16.0",
+  "google-cloud-dlp>=3.27.0",
+  "google-cloud-modelarmor>=0.2.0",
+  "google-cloud-secret-manager>=2.23.0",
+  "google-cloud-logging>=3.11.0",
+  "pydantic>=2.10.0",
+  "pydantic-settings>=2.7.0",
+  "structlog>=25.1.0",
+  "httpx>=0.28.0",
+  "tenacity>=9.0.0",
+  "opentelemetry-api>=1.30.0",
+  "opentelemetry-sdk>=1.30.0",
+  "opentelemetry-exporter-gcp-trace>=1.9.0",
+  "opentelemetry-exporter-otlp-proto-http>=1.30.0",
+  "sqlalchemy[asyncio]>=2.0.38",
+  "aiosqlite>=0.21.0",
+]
+
+[project.optional-dependencies]
+postgres = [
+  "asyncpg>=0.30.0",
+]
+eval = [
+  "google-adk[eval]>=1.14.0",
+  "google-agents-cli>=0.1.0",
+]
+dev = [
+  "pytest>=8.3.0",
+  "pytest-asyncio>=0.25.0",
+  "pytest-cov>=6.0.0",
+  "ruff>=0.9.0",
+  "mypy>=1.14.0",
+  "bandit>=1.8.0",
+  "respx>=0.22.0",
+]
+
+[project.scripts]
+gcp-maintenance-agent = "gcp_maintenance_agent.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gcp_maintenance_agent"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B", "S", "ASYNC", "SIM", "RUF"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S105", "S106"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-ra -q"
+markers = [
+  "eval: ADK golden evaluation tests (requires Vertex AI or Gemini API credentials)",
+  "integration: live GCP API integration tests",
+]
+
+[tool.bandit]
+exclude_dirs = ["tests"]
+skips = ["B101"]
